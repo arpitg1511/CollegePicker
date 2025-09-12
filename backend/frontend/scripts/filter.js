@@ -8,36 +8,33 @@ const loadingSpinner = document.getElementById('loadingSpinner');
 const collegeCountSpan = document.getElementById('collegeCount');
 
 document.addEventListener('DOMContentLoaded', () => {
-    // This check ensures this code only runs on the filter page
+    // Only run this code on filter.html
     if (window.location.pathname.includes('filter.html')) {
-        // ✅ Removed login check to allow anyone to access this page
-        // const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
-        // if (!isLoggedIn) {
-        //     alert('You must be logged in to view this page.');
-        //     window.location.href = 'signin.html';
-        //     return;
-        // }
 
-        fetchColleges();
+        // Dynamic BASE_URL
+        const BASE_URL = window.location.hostname === 'localhost'
+            ? 'http://localhost:3800'
+            : 'https://your-backend.onrender.com'; // <-- Replace with your Render URL
 
-        // Add event listeners for filters
-        document.getElementById('searchInput').addEventListener('input', filterColleges);
-        document.getElementById('stateFilter').addEventListener('change', filterColleges);
-        document.getElementById('typeFilter').addEventListener('change', filterColleges);
-        document.getElementById('ratingFilter').addEventListener('change', filterColleges);
+        fetchColleges(BASE_URL);
+
+        // Filter event listeners
+        document.getElementById('searchInput').addEventListener('input', () => filterColleges(BASE_URL));
+        document.getElementById('stateFilter').addEventListener('change', () => filterColleges(BASE_URL));
+        document.getElementById('typeFilter').addEventListener('change', () => filterColleges(BASE_URL));
+        document.getElementById('ratingFilter').addEventListener('change', () => filterColleges(BASE_URL));
         document.getElementById('feeRange').addEventListener('input', updateFeeValue);
-        document.getElementById('feeRange').addEventListener('change', filterColleges);
-        loadMoreButton.addEventListener('click', displayColleges);
+        document.getElementById('feeRange').addEventListener('change', () => filterColleges(BASE_URL));
+        loadMoreButton.addEventListener('click', () => displayColleges(true));
     }
 });
 
-function fetchColleges() {
+// Fetch colleges from backend
+function fetchColleges(BASE_URL) {
     loadingSpinner.style.display = 'block';
-    fetch('http://localhost:3800/colleges')
+    fetch(`${BASE_URL}/colleges`)
         .then(response => {
-            if (!response.ok) {
-                throw new Error('Network response was not ok');
-            }
+            if (!response.ok) throw new Error('Network response was not ok');
             return response.json();
         })
         .then(data => {
@@ -54,10 +51,7 @@ function fetchColleges() {
         });
 }
 
-function updateCollegeCount() {
-    collegeCountSpan.textContent = `${filteredColleges.length} results`;
-}
-
+// Display colleges
 function displayColleges(reset = false) {
     if (reset) {
         collegeListContainer.innerHTML = '';
@@ -101,14 +95,11 @@ function displayColleges(reset = false) {
 
     displayedCount += increment;
 
-    if (displayedCount >= filteredColleges.length) {
-        loadMoreButton.style.display = 'none';
-    } else {
-        loadMoreButton.style.display = 'block';
-    }
+    loadMoreButton.style.display = displayedCount >= filteredColleges.length ? 'none' : 'block';
 }
 
-function filterColleges() {
+// Filter colleges
+function filterColleges(BASE_URL) {
     const searchInput = document.getElementById('searchInput').value.toLowerCase();
     const stateFilter = document.getElementById('stateFilter').value.toLowerCase();
     const typeFilter = document.getElementById('typeFilter').value.toLowerCase();
@@ -122,19 +113,18 @@ function filterColleges() {
         const collegeFee = parseInt(college['Average Fees'] || '0', 10);
         const collegeRating = parseFloat(college['Rating'] || '0');
 
-        const matchesSearch = collegeName.includes(searchInput);
-        const matchesState = !stateFilter || collegeState.includes(stateFilter);
-        const matchesType = !typeFilter || collegeType.includes(typeFilter);
-        const matchesFee = collegeFee <= feeRange;
-        const matchesRating = !ratingFilter || (collegeRating >= ratingFilter && collegeRating < (ratingFilter + 1));
-
-        return matchesSearch && matchesState && matchesType && matchesFee && matchesRating;
+        return collegeName.includes(searchInput) &&
+               (!stateFilter || collegeState.includes(stateFilter)) &&
+               (!typeFilter || collegeType.includes(typeFilter)) &&
+               collegeFee <= feeRange &&
+               (!ratingFilter || (collegeRating >= ratingFilter && collegeRating < ratingFilter + 1));
     });
 
     updateCollegeCount();
     displayColleges(true);
 }
 
+// Update fee range display
 function updateFeeValue() {
     const feeValue = document.getElementById('feeValue');
     const feeRange = document.getElementById('feeRange').value;

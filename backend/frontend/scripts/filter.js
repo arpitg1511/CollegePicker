@@ -2,53 +2,50 @@ let allColleges = [];
 let filteredColleges = [];
 let displayedCount = 0;
 const increment = 10;
+
 const collegeListContainer = document.querySelector('.college-cards-container');
 const loadMoreButton = document.getElementById('loadMoreButton');
 const loadingSpinner = document.getElementById('loadingSpinner');
 const collegeCountSpan = document.getElementById('collegeCount');
 
 document.addEventListener('DOMContentLoaded', () => {
-    // Only run this code on filter.html
-    if (window.location.pathname.includes('filter.html')) {
+    if (!window.location.pathname.includes('filter.html')) return;
 
-        // Dynamic BASE_URL
-        const BASE_URL = window.location.hostname === 'localhost'
-            ? 'http://localhost:3800'
-            : 'https://your-backend.onrender.com'; // <-- Replace with your Render URL
+    // Dynamic backend URL
+    const BASE_URL = window.location.hostname === 'localhost'
+        ? 'http://localhost:3800'
+        : 'https://college-picker-backend.onrender.com'; // Replace with your Render URL
 
-        fetchColleges(BASE_URL);
+    fetchColleges(BASE_URL);
 
-        // Filter event listeners
-        document.getElementById('searchInput').addEventListener('input', () => filterColleges(BASE_URL));
-        document.getElementById('stateFilter').addEventListener('change', () => filterColleges(BASE_URL));
-        document.getElementById('typeFilter').addEventListener('change', () => filterColleges(BASE_URL));
-        document.getElementById('ratingFilter').addEventListener('change', () => filterColleges(BASE_URL));
-        document.getElementById('feeRange').addEventListener('input', updateFeeValue);
-        document.getElementById('feeRange').addEventListener('change', () => filterColleges(BASE_URL));
-        loadMoreButton.addEventListener('click', () => displayColleges(true));
-    }
+    // Event listeners
+    document.getElementById('searchInput').addEventListener('input', () => filterColleges(BASE_URL));
+    document.getElementById('stateFilter').addEventListener('change', () => filterColleges(BASE_URL));
+    document.getElementById('typeFilter').addEventListener('change', () => filterColleges(BASE_URL));
+    document.getElementById('ratingFilter').addEventListener('change', () => filterColleges(BASE_URL));
+    document.getElementById('feeRange').addEventListener('input', updateFeeValue);
+    document.getElementById('feeRange').addEventListener('change', () => filterColleges(BASE_URL));
+    loadMoreButton.addEventListener('click', () => displayColleges());
 });
 
 // Fetch colleges from backend
-function fetchColleges(BASE_URL) {
-    loadingSpinner.style.display = 'block';
-    fetch(`${BASE_URL}/colleges`)
-        .then(response => {
-            if (!response.ok) throw new Error('Network response was not ok');
-            return response.json();
-        })
-        .then(data => {
-            loadingSpinner.style.display = 'none';
-            allColleges = data;
-            filteredColleges = [...allColleges];
-            updateCollegeCount();
-            displayColleges(true);
-        })
-        .catch(error => {
-            loadingSpinner.style.display = 'none';
-            console.error('Error fetching colleges:', error);
-            collegeListContainer.innerHTML = '<p class="error-message">Failed to load colleges. Please try again later.</p>';
-        });
+async function fetchColleges(BASE_URL) {
+    try {
+        loadingSpinner.style.display = 'block';
+        const res = await fetch(`${BASE_URL}/colleges`);
+        if (!res.ok) throw new Error('Network response was not ok');
+
+        const data = await res.json();
+        allColleges = data;
+        filteredColleges = [...allColleges];
+        updateCollegeCount();
+        displayColleges(true);
+    } catch (err) {
+        console.error('Error fetching colleges:', err);
+        collegeListContainer.innerHTML = '<p class="error-message">Failed to load colleges. Please try again later.</p>';
+    } finally {
+        loadingSpinner.style.display = 'none';
+    }
 }
 
 // Display colleges
@@ -61,16 +58,16 @@ function displayColleges(reset = false) {
     const collegesToDisplay = filteredColleges.slice(displayedCount, displayedCount + increment);
     if (collegesToDisplay.length === 0) {
         if (displayedCount === 0) {
-             collegeListContainer.innerHTML = '<p class="no-results-message">No colleges found matching your criteria.</p>';
+            collegeListContainer.innerHTML = '<p class="no-results-message">No colleges found matching your criteria.</p>';
         }
         loadMoreButton.style.display = 'none';
         return;
     }
 
     collegesToDisplay.forEach(college => {
-        const collegeCard = document.createElement('div');
-        collegeCard.classList.add('college-card');
-        collegeCard.innerHTML = `
+        const card = document.createElement('div');
+        card.classList.add('college-card');
+        card.innerHTML = `
             <h3>${college['College Name']}</h3>
             <p><strong>Location:</strong> ${college['City']}, ${college['State']}</p>
             <p><strong>Rating:</strong> ${college['Rating'] ? '⭐'.repeat(Math.round(parseFloat(college['Rating']))) : 'N/A'}</p>
@@ -82,19 +79,18 @@ function displayColleges(reset = false) {
                 <p><strong>College Type:</strong> ${college['College Type'] || 'N/A'}</p>
             </div>
         `;
-        collegeListContainer.appendChild(collegeCard);
+        collegeListContainer.appendChild(card);
 
-        const detailsButton = collegeCard.querySelector('.details-btn');
-        const detailsDiv = collegeCard.querySelector('.details');
-        detailsButton.addEventListener('click', () => {
+        const detailsBtn = card.querySelector('.details-btn');
+        const detailsDiv = card.querySelector('.details');
+        detailsBtn.addEventListener('click', () => {
             const isVisible = detailsDiv.style.display === 'block';
             detailsDiv.style.display = isVisible ? 'none' : 'block';
-            detailsButton.textContent = isVisible ? 'View Details' : 'Hide Details';
+            detailsBtn.textContent = isVisible ? 'View Details' : 'Hide Details';
         });
     });
 
     displayedCount += increment;
-
     loadMoreButton.style.display = displayedCount >= filteredColleges.length ? 'none' : 'block';
 }
 
@@ -107,26 +103,31 @@ function filterColleges(BASE_URL) {
     const ratingFilter = parseFloat(document.getElementById('ratingFilter').value);
 
     filteredColleges = allColleges.filter(college => {
-        const collegeName = (college['College Name'] || '').toLowerCase();
-        const collegeState = (college['State'] || '').toLowerCase();
-        const collegeType = (college['College Type'] || '').toLowerCase();
-        const collegeFee = parseInt(college['Average Fees'] || '0', 10);
-        const collegeRating = parseFloat(college['Rating'] || '0');
+        const name = (college['College Name'] || '').toLowerCase();
+        const state = (college['State'] || '').toLowerCase();
+        const type = (college['College Type'] || '').toLowerCase();
+        const fee = parseInt(college['Average Fees'] || '0', 10);
+        const rating = parseFloat(college['Rating'] || '0');
 
-        return collegeName.includes(searchInput) &&
-               (!stateFilter || collegeState.includes(stateFilter)) &&
-               (!typeFilter || collegeType.includes(typeFilter)) &&
-               collegeFee <= feeRange &&
-               (!ratingFilter || (collegeRating >= ratingFilter && collegeRating < ratingFilter + 1));
+        return name.includes(searchInput) &&
+               (!stateFilter || state.includes(stateFilter)) &&
+               (!typeFilter || type.includes(typeFilter)) &&
+               fee <= feeRange &&
+               (!ratingFilter || (rating >= ratingFilter && rating < ratingFilter + 1));
     });
 
     updateCollegeCount();
     displayColleges(true);
 }
 
-// Update fee range display
+// Update fee range text
 function updateFeeValue() {
     const feeValue = document.getElementById('feeValue');
     const feeRange = document.getElementById('feeRange').value;
     feeValue.textContent = `₹0 - ₹${new Intl.NumberFormat('en-IN').format(feeRange)}`;
+}
+
+// Update result count
+function updateCollegeCount() {
+    collegeCountSpan.textContent = `${filteredColleges.length} results`;
 }

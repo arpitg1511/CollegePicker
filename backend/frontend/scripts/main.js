@@ -1,30 +1,30 @@
-// Toggle the mobile navigation menu
+// Toggle mobile navigation menu
 function toggleMenu() {
     const navLinks = document.querySelector('.nav-links');
     navLinks.classList.toggle('open');
 }
 
-// Start search button
+// Start search button always goes to filter page
 function startSearch() {
     window.location.href = 'filter.html';
 }
 
-// Logout
+// Logout user
 function logout() {
     localStorage.removeItem('userEmail');
     alert('You have been logged out.');
-    checkLoginState(); // update navbar
+    checkLoginState(); // Update navbar
 }
 
-// Navbar login state
+// Check login state and update navbar
 function checkLoginState() {
     const authButtonsContainer = document.getElementById('authButtons');
-    authButtonsContainer.innerHTML = '';
+    authButtonsContainer.innerHTML = ''; // Clear current buttons
 
     const userEmail = localStorage.getItem('userEmail');
 
     if (userEmail) {
-        // User is signed in → show welcome message + logout
+        // Signed-in → welcome + logout button
         const welcomeMessage = document.createElement('span');
         welcomeMessage.className = 'welcome-message';
         welcomeMessage.textContent = `Welcome, ${userEmail.split('@')[0]}`;
@@ -37,7 +37,7 @@ function checkLoginState() {
         authButtonsContainer.appendChild(welcomeMessage);
         authButtonsContainer.appendChild(logoutButton);
     } else {
-        // User is not signed in → show Sign In and Sign Up
+        // Not signed-in → show Sign In / Sign Up
         const signinButton = document.createElement('a');
         signinButton.href = 'signin.html';
         signinButton.className = 'auth-btn';
@@ -53,5 +53,5 @@ function checkLoginState() {
     }
 }
 
-// Run on every page load
+// Run navbar check on every page load
 document.addEventListener('DOMContentLoaded', checkLoginState);

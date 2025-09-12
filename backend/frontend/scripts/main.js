@@ -1,36 +1,30 @@
-// Function to toggle the mobile navigation menu
+// Toggle the mobile navigation menu
 function toggleMenu() {
     const navLinks = document.querySelector('.nav-links');
     navLinks.classList.toggle('open');
 }
 
-// Function to handle the "Start Searching Colleges" button click
+// Updated startSearch function to always navigate to filter.html
 function startSearch() {
-    if (localStorage.getItem('isLoggedIn') === 'true') {
-        window.location.href = 'filter.html';
-    } else {
-        window.location.href = 'signin.html';
-    }
+    window.location.href = 'filter.html';
 }
 
-// Function to log out the user
+// Logout function
 function logout() {
-    localStorage.removeItem('isLoggedIn');
     localStorage.removeItem('userEmail');
     alert('You have been logged out.');
-    window.location.href = 'index.html';
+    checkLoginState(); // Update navbar after logout
 }
 
-// Function to update the navbar based on login state
+// Updated checkLoginState function to show logout if user is signed in
 function checkLoginState() {
     const authButtonsContainer = document.getElementById('authButtons');
-    const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
-    const userEmail = localStorage.getItem('userEmail');
-
     authButtonsContainer.innerHTML = ''; // Clear existing content
 
-    if (isLoggedIn && userEmail) {
-        // Create welcome message and logout button
+    const userEmail = localStorage.getItem('userEmail');
+
+    if (userEmail) {
+        // User is signed in → show welcome message and logout button
         const welcomeMessage = document.createElement('span');
         welcomeMessage.className = 'welcome-message';
         welcomeMessage.textContent = `Welcome, ${userEmail.split('@')[0]}`;
@@ -43,7 +37,7 @@ function checkLoginState() {
         authButtonsContainer.appendChild(welcomeMessage);
         authButtonsContainer.appendChild(logoutButton);
     } else {
-        // Create sign-in and sign-up buttons
+        // User is not signed in → show Sign In and Sign Up links
         const signinButton = document.createElement('a');
         signinButton.href = 'signin.html';
         signinButton.className = 'auth-btn';
@@ -59,5 +53,5 @@ function checkLoginState() {
     }
 }
 
-// Run the check on every page load
+// Run the checkLoginState function on every page load
 document.addEventListener('DOMContentLoaded', checkLoginState);

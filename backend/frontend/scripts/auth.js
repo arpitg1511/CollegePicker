@@ -43,8 +43,8 @@ document.addEventListener('DOMContentLoaded', () => {
             .then(data => {
                 alert(data.message);
                 if (data.message === 'Sign in successful.') {
-                    localStorage.setItem('isLoggedIn', 'true');
-                    localStorage.setItem('userEmail', email); // Store user email
+                    // Optional: store email but it's no longer required for accessing search
+                    localStorage.setItem('userEmail', email);
                     window.location.href = 'filter.html';
                 }
             })

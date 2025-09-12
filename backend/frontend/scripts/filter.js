@@ -10,12 +10,13 @@ const collegeCountSpan = document.getElementById('collegeCount');
 document.addEventListener('DOMContentLoaded', () => {
     // This check ensures this code only runs on the filter page
     if (window.location.pathname.includes('filter.html')) {
-        // Redirect to signin if not logged in
-        if (localStorage.getItem('isLoggedIn') !== 'true') {
-            alert('You must be logged in to view this page.');
-            window.location.href = 'signin.html';
-            return;
-        }
+        // ✅ Removed login check to allow anyone to access this page
+        // const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+        // if (!isLoggedIn) {
+        //     alert('You must be logged in to view this page.');
+        //     window.location.href = 'signin.html';
+        //     return;
+        // }
 
         fetchColleges();
 

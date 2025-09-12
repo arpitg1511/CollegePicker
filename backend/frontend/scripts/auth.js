@@ -1,57 +1,63 @@
 document.addEventListener('DOMContentLoaded', () => {
-    // Sign Up Logic
+    // Detect backend URL dynamically
+    const BASE_URL = window.location.hostname === 'localhost'
+        ? 'http://localhost:3800'
+        : 'https://college-picker-backend.onrender.com'; // Replace with your Render URL
+
     const signupForm = document.getElementById('signupForm');
+    const signinForm = document.getElementById('signinForm');
+
+    // Sign Up
     if (signupForm) {
-        signupForm.addEventListener('submit', (e) => {
+        signupForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             const email = document.getElementById('email').value;
             const password = document.getElementById('password').value;
 
-            fetch('http://localhost:3800/auth/signup', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email, password })
-            })
-            .then(response => response.json())
-            .then(data => {
+            try {
+                const res = await fetch(`${BASE_URL}/auth/signup`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await res.json();
                 alert(data.message);
                 if (data.message === 'User registered successfully.') {
                     window.location.href = 'signin.html';
                 }
-            })
-            .catch(error => {
-                console.error('Error:', error);
-                alert('An error occurred. Please try again.');
-            });
+            } catch (err) {
+                console.error('Sign Up Error:', err);
+                alert('Error signing up. Please try again.');
+            }
         });
     }
 
-    // Sign In Logic
-    const signinForm = document.getElementById('signinForm');
+    // Sign In
     if (signinForm) {
-        signinForm.addEventListener('submit', (e) => {
+        signinForm.addEventListener('submit', async (e) => {
             e.preventDefault();
             const email = document.getElementById('email').value;
             const password = document.getElementById('password').value;
 
-            fetch('http://localhost:3800/auth/signin', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email, password })
-            })
-            .then(response => response.json())
-            .then(data => {
+            try {
+                const res = await fetch(`${BASE_URL}/auth/signin`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await res.json();
                 alert(data.message);
+
                 if (data.message === 'Sign in successful.') {
-                    localStorage.setItem('isLoggedIn', 'true');
-                    localStorage.setItem('userEmail', email); // Store user email
+                    localStorage.setItem('userEmail', email);
                     window.location.href = 'filter.html';
                 }
-            })
-            .catch(error => {
-                console.error('Error:', error);
-                alert('An error occurred. Please check your credentials and try again.');
-            });
+            } catch (err) {
+                console.error('Sign In Error:', err);
+                alert('Error signing in. Check credentials.');
+            }
         });
     }
 });
